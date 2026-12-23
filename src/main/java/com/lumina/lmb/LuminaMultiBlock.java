@@ -30,6 +30,7 @@ public class LuminaMultiBlock {
         modEventBus.addListener(LuminaMultiBlock::commonSetup);
         MinecraftForge.EVENT_BUS.addListener(BuildJob::onServerTick);
         MinecraftForge.EVENT_BUS.addListener(BuildJob::onServerStopping);
+        MinecraftForge.EVENT_BUS.addListener(com.lumina.lmb.world.ProjectionClick::onRightClickBlock);
         MinecraftForge.EVENT_BUS.addListener(MultiblockEvents::onLevelLoad);
         MinecraftForge.EVENT_BUS.addListener(MultiblockEvents::onLevelUnload);
         MinecraftForge.EVENT_BUS.addListener(MultiblockEvents::onLevelTick);

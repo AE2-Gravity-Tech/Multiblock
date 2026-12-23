@@ -3,6 +3,7 @@ package com.lumina.lmb;
 import com.lumina.lmb.client.ClientStructures;
 import com.lumina.lmb.client.FormedModel;
 import com.lumina.lmb.client.Projection;
+import com.lumina.lmb.client.RecipeLinkClick;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
@@ -15,5 +16,6 @@ public final class LuminaMultiBlockClient {
         MinecraftForge.EVENT_BUS.addListener(ClientStructures::onLoggingOut);
         MinecraftForge.EVENT_BUS.addListener(Projection::onTick);
         MinecraftForge.EVENT_BUS.addListener(Projection::onRender);
+        MinecraftForge.EVENT_BUS.addListener(RecipeLinkClick::onMousePressed);
     }
 }

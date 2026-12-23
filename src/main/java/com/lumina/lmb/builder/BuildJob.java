@@ -35,15 +35,17 @@ import net.minecraftforge.event.server.ServerStoppingEvent;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * One build (or take-down) the builder started. In creative mode it runs at once; otherwise a few blocks
- * a tick, from the controller outwards (taking down: towards the controller), until done or stopped.
+ * One build (or take-down) the builder started. It goes on a batch a tick, at the pace the projection
+ * appears, in creative mode too, from the controller outwards (taking down: towards the controller), until done or stopped.
  *
  * <p>Which placement: a formed or damaged structure is repaired (or taken down) as it is. For a pending
  * one, the placement closest to complete; when several are equally close (a lone controller), the one
@@ -53,10 +55,12 @@ import java.util.UUID;
  * the way are never broken: they are reported.
  */
 public final class BuildJob {
-    /** Blocks a tick at the least, however slow they are. */
-    private static final int PER_TICK = 16;
-    /** Past that, a build goes on for this long a tick (of the 50 ms there are): it places as many blocks as that holds. */
-    private static final long TICK_NANOS = 12_000_000L;
+    /** Blocks placed or taken down a tick; the projection shows as many. Cells passed over do not count. */
+    public static final int BATCH = 512;
+    /** Cells gone through a tick at the least, however slow they are. */
+    private static final int AT_LEAST = 16;
+    /** A batch that takes longer than this (of the 50 ms a tick has) goes on in the next tick. */
+    private static final long TICK_NANOS = 25_000_000L;
     private static final int REPORT_POSITIONS = 3;
     private static final Map<UUID, BuildJob> JOBS = new HashMap<>();
 
@@ -75,6 +79,8 @@ public final class BuildJob {
     private int noRoom;
     private final List<BlockPos> inTheWay = new ArrayList<>();
     private final Map<Item, Integer> missing = new LinkedHashMap<>();
+    /** Not found this tick: not looked for again until the next. */
+    private final Set<Item> outOfStock = new HashSet<>();
     private boolean warnedLink;
 
     private BuildJob(ServerPlayer player, GlobalPos link, List<Step> steps) {
@@ -151,14 +157,9 @@ public final class BuildJob {
         if (noSuggestion[0] > 0 && steps.isEmpty() && inTheWay.isEmpty()) {
             player.displayClientMessage(Component.translatable("lumina_multiblock.builder.no_suggestion", noSuggestion[0]), false);
         }
-        if (job.creative) {
-            job.run(player, Integer.MAX_VALUE, 0);
-            job.report(player);
-        } else {
-            JOBS.put(player.getUUID(), job);
-            player.displayClientMessage(Component.translatable(deconstruct ? "lumina_multiblock.builder.started_down"
-                    : "lumina_multiblock.builder.started", steps.size()), true);
-        }
+        JOBS.put(player.getUUID(), job);
+        player.displayClientMessage(Component.translatable(deconstruct ? "lumina_multiblock.builder.started_down"
+                : "lumina_multiblock.builder.started", steps.size()), true);
     }
 
     /** Ties go to the placement reaching away from the clicked face. */
@@ -227,7 +228,7 @@ public final class BuildJob {
                 it.remove();
                 continue;
             }
-            job.run(p, PER_TICK, TICK_NANOS);
+            job.run(p);
             if (job.next >= job.steps.size()) {
                 it.remove();
                 job.report(p);
@@ -239,15 +240,17 @@ public final class BuildJob {
         JOBS.clear();
     }
 
-    private void run(ServerPlayer p, int atLeast, long nanos) {
+    private void run(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
         MaterialSource.Chain materials = creative ? null : MaterialSource.of(p, link);
         if (materials != null && materials.linkUnreachable() && !warnedLink) {
             warnedLink = true;
             p.displayClientMessage(Component.translatable("lumina_multiblock.builder.link_unreachable"), false);
         }
-        long stop = System.nanoTime() + nanos;
-        for (int done = 0; next < steps.size() && (done < atLeast || System.nanoTime() < stop); done++) {
+        long stop = System.nanoTime() + TICK_NANOS;
+        outOfStock.clear();
+        int before = placed + removed;
+        for (int done = 0; next < steps.size() && placed + removed - before < BATCH && (done < AT_LEAST || System.nanoTime() - stop < 0); done++) {
             Step s = steps.get(next++);
             if (!level.isLoaded(s.pos)) continue;
             if (s.target == null) {
@@ -273,7 +276,8 @@ public final class BuildJob {
                 noItem++;
                 return;
             }
-            if (materials.take(item, 1) < 1) {
+            if (outOfStock.contains(item) || materials.take(item, 1) < 1) {
+                outOfStock.add(item);
                 missing.merge(item, 1, Integer::sum);
                 return;
             }
@@ -332,13 +336,10 @@ public final class BuildJob {
             p.displayClientMessage(Component.translatable("lumina_multiblock.builder.no_item", noItem).withStyle(ChatFormatting.YELLOW), false);
         }
         if (!missing.isEmpty()) {
-            MutableComponent list = Component.empty();
-            boolean first = true;
-            for (Map.Entry<Item, Integer> e : missing.entrySet()) {
-                list.append(first ? "" : ", ").append(e.getKey().getDescription()).append(" ×" + e.getValue());
-                first = false;
-            }
-            p.displayClientMessage(Component.translatable("lumina_multiblock.builder.missing", list).withStyle(ChatFormatting.RED), false);
+            p.displayClientMessage(Component.translatable("lumina_multiblock.builder.missing").withStyle(ChatFormatting.RED), false);
+            missing.forEach((item, count) -> p.displayClientMessage(
+                    Component.literal("  ").append(RecipeLink.of(item)).append(" ×" + count), false));
+            p.displayClientMessage(RecipeLink.bookmarkAll(missing.keySet()), false);
         }
     }
 }
