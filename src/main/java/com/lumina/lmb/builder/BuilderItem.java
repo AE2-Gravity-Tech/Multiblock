@@ -25,7 +25,7 @@ import java.util.List;
  * {@link BuilderModes}): sneaking, as a plain right-click on a controller opens the controller's own
  * screen first. Sneak-right-click the air to pick modes; right-click the air to stop a build. Materials
  * come from the inventory, then from the AE network it was linked to in a wireless access point. In
- * creative mode it takes nothing and places everything at once.
+ * creative mode it takes nothing.
  */
 public class BuilderItem extends Item {
     public BuilderItem(Properties properties) {

@@ -4,6 +4,7 @@ import com.lumina.lmb.LuminaMultiBlock;
 import com.lumina.lmb.api.Multiblocks;
 import com.lumina.lmb.client.StructureMesh;
 import com.lumina.lmb.core.Definition;
+import dev.emi.emi.api.EmiApi;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
@@ -30,6 +31,11 @@ public class StructuresEmi implements EmiPlugin {
     public void register(EmiRegistry registry) {
         registry.addCategory(CATEGORY);
         Multiblocks.definitions().values().forEach(d -> registry.addRecipe(new Recipe(d)));
+    }
+
+    /** Opens what makes this item; nothing happens when nothing does. */
+    public static void showRecipes(ItemStack stack) {
+        EmiApi.displayRecipes(EmiStack.of(stack));
     }
 
     private static final class Recipe extends BasicEmiRecipe {
