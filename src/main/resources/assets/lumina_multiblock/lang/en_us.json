@@ -1,4 +1,6 @@
 {
+  "lumina_multiblock.projection.all": "Projection: whole structure (sneak-right-click again for one layer)",
+  "lumina_multiblock.projection.layer": "Projection: layer %s of %s",
   "emi.category.lumina_multiblock.structures": "Multiblock Structures",
   "lumina_multiblock.builder.no_room": "Out of room: %s blocks not removed",
   "gui.lumina_multiblock.jei.view_hint": "Drag to turn, scroll to zoom, shift-scroll for layers",
@@ -23,7 +25,11 @@
   "lumina_multiblock.builder.in_the_way": "%s blocked: %s",
   "lumina_multiblock.builder.refused": "%s blocks refused (protected area)",
   "lumina_multiblock.builder.no_item": "%s blocks have no item form and cannot be placed",
-  "lumina_multiblock.builder.missing": "Missing: %s",
+  "lumina_multiblock.builder.missing": "Missing (click an item for its recipes):",
+  "lumina_multiblock.builder.bookmark_all": "[Bookmark everything missing in JEI / EMI]",
+  "lumina_multiblock.builder.bookmarked": "Bookmarked %s of %s missing items",
+  "lumina_multiblock.builder.bookmark_none": "Nothing new to bookmark (all of them are already bookmarked)",
+  "lumina_multiblock.builder.bookmark_unavailable": "JEI / EMI is not ready or not installed, so nothing was bookmarked",
   "lumina_multiblock.command.no_controller": "No structure controller at %s",
   "lumina_multiblock.command.no_structures": "No structures in this dimension",
   "lumina_multiblock.recipe.count": "Count: %s"

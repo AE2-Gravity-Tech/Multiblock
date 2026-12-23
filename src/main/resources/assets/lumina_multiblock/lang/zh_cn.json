@@ -1,4 +1,6 @@
 {
+  "lumina_multiblock.projection.all": "投影：整个结构（再潜行右键一次看单层）",
+  "lumina_multiblock.projection.layer": "投影：第 %s 层，共 %s 层",
   "emi.category.lumina_multiblock.structures": "多方块结构",
   "lumina_multiblock.builder.no_room": "空间不足，%s 个方块未拆除",
   "gui.lumina_multiblock.jei.view_hint": "拖动旋转，滚轮缩放，Shift＋滚轮逐层切片",
@@ -23,7 +25,11 @@
   "lumina_multiblock.builder.in_the_way": "%s 格被阻挡：%s",
   "lumina_multiblock.builder.refused": "%s 个方块被拒绝（保护区）",
   "lumina_multiblock.builder.no_item": "%s 个方块没有物品形式，无法放置",
-  "lumina_multiblock.builder.missing": "缺少：%s",
+  "lumina_multiblock.builder.missing": "缺少（点击物品名称查看配方）：",
+  "lumina_multiblock.builder.bookmark_all": "[把缺少的全部加入 JEI／EMI 书签]",
+  "lumina_multiblock.builder.bookmarked": "已把 %2$s 种缺少的物品中的 %1$s 种加入书签",
+  "lumina_multiblock.builder.bookmark_none": "没有新的可加入（都已经在书签里）",
+  "lumina_multiblock.builder.bookmark_unavailable": "JEI／EMI 还没准备好或没有安装，没有加入任何书签",
   "lumina_multiblock.command.no_controller": "%s 没有结构控制器",
   "lumina_multiblock.command.no_structures": "这个维度没有结构",
   "lumina_multiblock.recipe.count": "数量：%s"

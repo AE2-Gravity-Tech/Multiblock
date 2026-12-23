@@ -3,6 +3,7 @@ package com.lumina.lmb;
 import com.lumina.lmb.client.ClientStructures;
 import com.lumina.lmb.client.FormedModel;
 import com.lumina.lmb.client.Projection;
+import com.lumina.lmb.client.RecipeLinkClick;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -16,5 +17,6 @@ public class LuminaMultiBlockClient {
         NeoForge.EVENT_BUS.addListener(ClientStructures::onLoggingOut);
         NeoForge.EVENT_BUS.addListener(Projection::onTick);
         NeoForge.EVENT_BUS.addListener(Projection::onRender);
+        NeoForge.EVENT_BUS.addListener(RecipeLinkClick::onMousePressed);
     }
 }

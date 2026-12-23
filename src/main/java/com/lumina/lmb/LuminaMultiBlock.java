@@ -29,6 +29,7 @@ public class LuminaMultiBlock {
         modEventBus.addListener(LuminaMultiBlock::commonSetup);
         NeoForge.EVENT_BUS.addListener(BuildJob::onServerTick);
         NeoForge.EVENT_BUS.addListener(BuildJob::onServerStopping);
+        NeoForge.EVENT_BUS.addListener(com.lumina.lmb.world.ProjectionClick::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(MultiblockEvents::onLevelLoad);
         NeoForge.EVENT_BUS.addListener(MultiblockEvents::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(MultiblockEvents::onLevelTick);

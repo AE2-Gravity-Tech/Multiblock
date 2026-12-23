@@ -42,6 +42,11 @@ public final class ClientStructures {
         reindex();
     }
 
+    /** Whether the controller at {@code anchor} has a formed structure. Client thread. */
+    public static boolean isFormed(long anchor) {
+        return BY_ANCHOR.containsKey(anchor);
+    }
+
     public static void clear() {
         BY_ANCHOR.values().forEach(ClientStructures::redraw);
         BY_ANCHOR.clear();
