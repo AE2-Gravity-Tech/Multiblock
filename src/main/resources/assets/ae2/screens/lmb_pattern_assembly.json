@@ -1,0 +1,44 @@
+{
+  "includes": [
+    "common/common.json"
+  ],
+  "background": {
+    "texture": "lumina_multiblock:textures/gui/pattern_assembly.png",
+    "textureWidth": 512,
+    "textureHeight": 256,
+    "srcRect": [
+      0,
+      0,
+      271,
+      188
+    ]
+  },
+  "slots": {
+    "ENCODED_PATTERN": {
+      "left": 8,
+      "top": 30,
+      "grid": "BREAK_AFTER_9COLS"
+    },
+    "PLAYER_INVENTORY": {
+      "left": 8,
+      "top": 107,
+      "grid": "BREAK_AFTER_9COLS"
+    },
+    "PLAYER_HOTBAR": {
+      "left": 8,
+      "top": 165,
+      "grid": "HORIZONTAL"
+    }
+  },
+  "text": {
+    "dialog_title": {
+      "text": {
+        "translate": "block.lumina_multiblock.pattern_assembly"
+      },
+      "position": {
+        "left": 8,
+        "top": 6
+      }
+    }
+  }
+}

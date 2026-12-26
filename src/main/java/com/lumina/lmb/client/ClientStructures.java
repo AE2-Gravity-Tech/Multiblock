@@ -77,6 +77,13 @@ public final class ClientStructures {
         return null;
     }
 
+    /** The block a connected texture should take the one at {@code pos} for: a hatch counts as the block it looks like. Any thread. */
+    public static BlockState joinedAs(BlockPos pos, BlockState state) {
+        if (byChunk.isEmpty() || FormedLooks.overlayOf(state) == null) return state;
+        BlockState look = lookAt(pos, state);
+        return look == null ? state : look;
+    }
+
     private static void reindex() {
         Map<Long, List<Placement<BlockState>>> index = new HashMap<>();
         for (Placement<BlockState> p : BY_ANCHOR.values()) {

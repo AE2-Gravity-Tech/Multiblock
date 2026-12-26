@@ -121,11 +121,11 @@ final class Tracker<S> extends Placement<S> {
             if (values.size() > 1) return false;
         }
         for (CountLimit l : def.limits()) {
-            if (kindCount(l.kind()) > l.max()) return false;
+            if (count(l) > l.max()) return false;
         }
         if (unseen > 0) return !strict && trustUnseen;
         for (CountLimit l : def.limits()) {
-            if (kindCount(l.kind()) < l.min()) return false;
+            if (count(l) < l.min()) return false;
         }
         return true;
     }
@@ -151,6 +151,12 @@ final class Tracker<S> extends Placement<S> {
             if (missing[r] > 0) out.merge(field.paletteRole(r).name(), missing[r], Integer::sum);
         }
         return out;
+    }
+
+    private int count(CountLimit limit) {
+        int n = 0;
+        for (String kind : limit.kinds()) n += kindCount(kind);
+        return n;
     }
 
     int kindCount(String kind) {
@@ -185,7 +191,7 @@ final class Tracker<S> extends Placement<S> {
     List<Problem> problems(int limit) {
         List<Problem> out = new ArrayList<>();
         for (CountLimit l : def.limits()) {
-            int n = kindCount(l.kind());
+            int n = count(l);
             if (n > l.max()) out.add(new Problem(Problem.Type.TOO_MANY, l.kind(), anchor, n + " / max " + l.max()));
             else if (unseen == 0 && n < l.min()) out.add(new Problem(Problem.Type.TOO_FEW, l.kind(), anchor, n + " / min " + l.min()));
         }

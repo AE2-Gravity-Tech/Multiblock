@@ -32,3 +32,11 @@ ${mod_description}
     versionRange="[0,)"
     ordering="AFTER"
     side="BOTH"
+
+# optional: the builder takes blocks from AE networks, and the assemblies are blocks of them
+[[dependencies."${mod_id}"]]
+    modId="ae2"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"
