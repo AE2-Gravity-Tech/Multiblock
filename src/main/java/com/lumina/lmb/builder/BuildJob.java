@@ -122,10 +122,14 @@ public final class BuildJob {
         // what the structure must have (one port): placed in the first cells that can take it
         Map<String, Integer> required = new HashMap<>();
         if (!noHatches) {
-            def.limits().forEach(l -> required.put(l.kind(), l.min()));
+            Map<String, String> countsAs = new HashMap<>();
+            def.limits().forEach(l -> {
+                required.put(l.kind(), l.min());
+                l.kinds().forEach(kind -> countsAs.putIfAbsent(kind, l.kind()));
+            });
             placement.forEachCell((p, role) -> {
                 Match m = role.matcher().test(level.getBlockState(BlockPos.of(p)));
-                if (m != null) required.computeIfPresent(m.kind(), (k, n) -> n - 1);
+                if (m != null) required.computeIfPresent(countsAs.getOrDefault(m.kind(), m.kind()), (k, n) -> n - 1);
             });
         }
         placement.forEachCell((p, role) -> {

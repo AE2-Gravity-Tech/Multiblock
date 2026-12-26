@@ -1,0 +1,89 @@
+{
+  "includes": [
+    "common/common.json"
+  ],
+  "background": {
+    "texture": "lumina_multiblock:textures/gui/stock_assembly.png",
+    "textureWidth": 512,
+    "textureHeight": 256,
+    "srcRect": [
+      0,
+      0,
+      176,
+      188
+    ]
+  },
+  "slots": {
+    "STOCK_ASSEMBLY_MARK_ROW_0": {
+      "left": 8,
+      "top": 28,
+      "grid": "HORIZONTAL"
+    },
+    "STOCK_ASSEMBLY_MARK_ROW_1": {
+      "left": 8,
+      "top": 67,
+      "grid": "HORIZONTAL"
+    },
+    "STOCK_ASSEMBLY_MARK_ROW_2": {
+      "left": 8,
+      "top": 28,
+      "grid": "HORIZONTAL"
+    },
+    "STOCK_ASSEMBLY_MARK_ROW_3": {
+      "left": 8,
+      "top": 67,
+      "grid": "HORIZONTAL"
+    },
+    "STOCK_ASSEMBLY_MARK_ROW_4": {
+      "left": 8,
+      "top": 28,
+      "grid": "HORIZONTAL"
+    },
+    "STOCK_ASSEMBLY_MARK_ROW_5": {
+      "left": 8,
+      "top": 67,
+      "grid": "HORIZONTAL"
+    },
+    "STOCK_ASSEMBLY_MARK_ROW_6": {
+      "left": 8,
+      "top": 28,
+      "grid": "HORIZONTAL"
+    },
+    "STOCK_ASSEMBLY_MARK_ROW_7": {
+      "left": 8,
+      "top": 67,
+      "grid": "HORIZONTAL"
+    },
+    "PLAYER_INVENTORY": {
+      "left": 8,
+      "top": 107,
+      "grid": "BREAK_AFTER_9COLS"
+    },
+    "PLAYER_HOTBAR": {
+      "left": 8,
+      "top": 165,
+      "grid": "HORIZONTAL"
+    }
+  },
+  "text": {
+    "dialog_title": {
+      "text": {
+        "translate": "block.lumina_multiblock.stock_assembly"
+      },
+      "position": {
+        "left": 8,
+        "top": 6
+      }
+    }
+  },
+  "widgets": {
+    "pageUp": {
+      "left": 154,
+      "top": 28
+    },
+    "pageDown": {
+      "left": 154,
+      "top": 58
+    }
+  }
+}

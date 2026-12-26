@@ -1,5 +1,6 @@
 package com.lumina.lmb;
 
+import com.lumina.lmb.assembly.AssemblyContent;
 import com.lumina.lmb.builder.BuildJob;
 import com.lumina.lmb.builder.BuilderContent;
 import com.lumina.lmb.compat.AeMaterials;
@@ -25,6 +26,9 @@ public class LuminaMultiBlock {
 
     public LuminaMultiBlock(IEventBus modEventBus) {
         BuilderContent.register(modEventBus);
+        LmbTab.register(modEventBus);
+        // the assemblies are blocks of AE networks (AE2 is optional)
+        if (ModList.get().isLoaded("ae2")) AssemblyContent.register(modEventBus);
         modEventBus.addListener(LuminaMultiBlock::registerPayloads);
         modEventBus.addListener(LuminaMultiBlock::commonSetup);
         NeoForge.EVENT_BUS.addListener(BuildJob::onServerTick);
