@@ -14,6 +14,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
@@ -44,8 +45,12 @@ public final class FormedModel extends BakedModelWrapper<BakedModel> {
     /** The look model's own data for this position (a connected look reads its neighbours there). */
     private static final ModelProperty<ModelData> LOOK_DATA = new ModelProperty<>();
 
-    private FormedModel(BakedModel original) {
+    /** Drawn on top of the look, for a hatch ({@link FormedLooks#hatch}); null for other blocks. */
+    private final ResourceLocation overlay;
+
+    private FormedModel(BakedModel original, ResourceLocation overlay) {
         super(original);
+        this.overlay = overlay;
     }
 
     @Override
@@ -62,7 +67,17 @@ public final class FormedModel extends BakedModelWrapper<BakedModel> {
         BlockState look = data.get(LOOK);
         if (look == null) return super.getQuads(state, side, rand, data, renderType);
         if (look.isAir()) return List.of();
-        return model(look).getQuads(look, side, rand, lookData(data), renderType);
+        if (overlay == null) return model(look).getQuads(look, side, rand, lookData(data), renderType);
+        // each in its own render type; no type (the cracks while mining) means all
+        List<BakedQuad> quads = new ArrayList<>();
+        if (renderType == null || model(look).getRenderTypes(look, rand, lookData(data)).contains(renderType)) {
+            quads.addAll(model(look).getQuads(look, side, rand, lookData(data), renderType));
+        }
+        BakedModel top = overlay(overlay);
+        if (renderType == null || top.getRenderTypes(state, rand, ModelData.EMPTY).contains(renderType)) {
+            quads.addAll(top.getQuads(state, side, rand, ModelData.EMPTY, renderType));
+        }
+        return quads;
     }
 
     @Override
@@ -70,7 +85,8 @@ public final class FormedModel extends BakedModelWrapper<BakedModel> {
         BlockState look = data.get(LOOK);
         if (look == null) return super.getRenderTypes(state, rand, data);
         if (look.isAir()) return ChunkRenderTypeSet.none();
-        return model(look).getRenderTypes(look, rand, lookData(data));
+        ChunkRenderTypeSet types = model(look).getRenderTypes(look, rand, lookData(data));
+        return overlay == null ? types : ChunkRenderTypeSet.union(types, overlay(overlay).getRenderTypes(state, rand, ModelData.EMPTY));
     }
 
     @Override
@@ -89,7 +105,16 @@ public final class FormedModel extends BakedModelWrapper<BakedModel> {
         return Minecraft.getInstance().getBlockRenderer().getBlockModel(look);
     }
 
-    /** Wraps the model of every block state that a registered look changes. */
+    private static BakedModel overlay(ResourceLocation id) {
+        return Minecraft.getInstance().getModelManager().getModel(ModelResourceLocation.standalone(id));
+    }
+
+    /** The overlays belong to no block, so they have to be asked for. */
+    public static void onRegisterAdditional(ModelEvent.RegisterAdditional event) {
+        FormedLooks.hatches().values().forEach(id -> event.register(ModelResourceLocation.standalone(id)));
+    }
+
+    /** Wraps the model of every hatch and of every block state that a registered look changes. */
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
         Map<Role<BlockState>, UnaryOperator<BlockState>> looks = new LinkedHashMap<>();
         FormedLooks.all().forEach((id, roles) -> {
@@ -104,9 +129,16 @@ public final class FormedModel extends BakedModelWrapper<BakedModel> {
                 }
             }
         });
-        if (looks.isEmpty()) return;
         Map<ModelResourceLocation, BakedModel> models = event.getModels();
         Set<ModelResourceLocation> wrapped = new HashSet<>();
+        FormedLooks.hatches().forEach((block, id) -> {
+            for (BlockState state : block.get().getStateDefinition().getPossibleStates()) {
+                ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
+                BakedModel model = models.get(loc);
+                if (model != null && wrapped.add(loc)) models.put(loc, new FormedModel(model, id));
+            }
+        });
+        if (looks.isEmpty()) return;
         List<String> failed = new ArrayList<>();
         for (BlockState state : Block.BLOCK_STATE_REGISTRY) {
             for (Map.Entry<Role<BlockState>, UnaryOperator<BlockState>> e : looks.entrySet()) {
@@ -120,7 +152,7 @@ public final class FormedModel extends BakedModelWrapper<BakedModel> {
                 if (!changes) continue;
                 ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
                 BakedModel model = models.get(loc);
-                if (model != null && !(model instanceof FormedModel) && wrapped.add(loc)) models.put(loc, new FormedModel(model));
+                if (model != null && !(model instanceof FormedModel) && wrapped.add(loc)) models.put(loc, new FormedModel(model, null));
                 break;
             }
         }

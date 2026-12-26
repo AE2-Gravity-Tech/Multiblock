@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "lumina_multiblock:block/pattern_assembly"
+    }
+  }
+}

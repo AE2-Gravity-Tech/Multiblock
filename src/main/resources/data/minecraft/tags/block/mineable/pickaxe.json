@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "lumina_multiblock:pattern_assembly",
+      "required": false
+    },
+    {
+      "id": "lumina_multiblock:stock_assembly",
+      "required": false
+    }
+  ]
+}

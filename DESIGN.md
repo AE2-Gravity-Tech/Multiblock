@@ -478,6 +478,19 @@ AE2 是**選用相依**：沒裝 AE2 時第 2 項自動消失，lib 照常運作
 - 擋路的方塊不拆，結束時回報；保護區拒絕的也回報；缺料列出清單。
 - demo_tank：建議全放鐵塊、磁石；背面正中央是 `port` 角色，建造器放漏斗（無倉口時放鐵塊）。這改了 demo_tank 的形狀，舊的 demo_tank 會重新驗證一次。
 
+### 總成（2026-12-24 補上，還沒在遊戲裡測）
+
+- 兩個方塊，有裝 AE2 才註冊（`assembly.AssemblyContent`）：`lumina_multiblock:pattern_assembly`（樣板總成：放樣板、收 ME 網路的訂單）、`lumina_multiblock:stock_assembly`（庫存總成：標記材料，沒有訂單時自動從網路拿來做）。
+- 訂單、原料、成品都存在總成裡；控制器只讀 `AssemblyBlockEntity.orders()`，做完呼叫 `AssemblyOrder.done(...)`。同一個總成可以給好幾台機器用。
+- 機器要支援總成：結構的角色允許這兩個方塊，用 `Assemblies.register(結構 id, AssemblyRecipes)` 登記這台機器會做什麼，控制器照上面的方式工作。範例是主模組的 `FactoryRecipes`、`FusionReactions`。
+- 總成也能當連接埠：控制器自己要上網路時，把它的網路節點接到總成的節點就好。數量限制可以讓幾種方塊一起算：`limit(List.of(連接埠, 總成…), 1, …)`。範例是主模組的核融合塔。
+- 外觀：成形時外圈畫成那一格原本的方塊，中間 12×12 疊上總成的圖案（`FormedLooks.hatch(方塊, 疊圖模型)`，其他倉口也能用）。連接材質的模型用 `ClientStructures.joinedAs` 判斷鄰居，才會跟倉口連在一起。
+- 創造模式分頁 `itemGroup.lumina_multiblock`：建造器、登記過的控制器與接口、兩個總成。
+
+### 控制器與接口的登記（2026-12-25 補上）
+
+`MultiblockParts.controller(…)`／`.port(…)` 包住物品的註冊，方塊就會列在 lib 的創造分頁（建造器、控制器、接口、總成）。ID 仍是原模組的，所以舊世界和配方不受影響；結構本身照舊用 `Multiblocks.register`。
+
 ### 還沒做
 
 缺料清單的一鍵 AE 合成單（8.5）、建造器選尺寸、投影與診斷畫面與材料清單與預覽頁（8.1～8.4）、無控制器結構與合併拆分（2.4、5.4）、找尺寸的探測器（2.3）。
