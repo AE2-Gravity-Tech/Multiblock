@@ -71,5 +71,6 @@
   "gui.lumina_multiblock.stock_assembly.unused": "没有配方用到这个",
   "gui.lumina_multiblock.stock_assembly.auto_all.hint": "自动标记网络里机器用得到的材料，最多 64 种。",
   "gui.lumina_multiblock.stock_assembly.auto_items.hint": "自动标记网络里机器用得到的材料，最多 64 种。",
-  "gui.lumina_multiblock.stock_assembly.auto_fluids.hint": "自动标记网络里机器用得到的材料，最多 64 种。"
+  "gui.lumina_multiblock.stock_assembly.auto_fluids.hint": "自动标记网络里机器用得到的材料，最多 64 种。",
+  "lumina_multiblock.tooltip.work": "正在制作："
 }
