@@ -326,7 +326,12 @@ public final class Definition<S> {
         }
 
         public Builder<S> limit(String kind, int min, int max) {
-            limits.add(new CountLimit(kind, min, max));
+            return limit(List.of(kind), min, max);
+        }
+
+        /** Blocks of any of these kinds count together: "at least one port, or a hatch that does a port's work". */
+        public Builder<S> limit(List<String> kinds, int min, int max) {
+            limits.add(new CountLimit(kinds, min, max));
             return this;
         }
 

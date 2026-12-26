@@ -54,6 +54,19 @@ public final class RecipeNumbers {
         g.pose().popPose();
     }
 
+    /** The chance (0 to 1) that goes with a stack, small at the top left of the slot whose corner is x, y. */
+    public static void drawChance(GuiGraphics g, double chance, int x, int y) {
+        g.pose().pushPose();
+        g.pose().translate(x, y, 200);
+        g.pose().scale(0.6f, 0.6f, 1);
+        g.drawString(Minecraft.getInstance().font, percent(chance) + "%", 0, 0, 0xFFFFB84D, true);
+        g.pose().popPose();
+    }
+
+    public static long percent(double chance) {
+        return Math.round(100 * chance);
+    }
+
     /** A line of text, made smaller if it would run past maxWidth. */
     public static void drawLine(GuiGraphics g, Component text, int x, int y, int maxWidth, int color) {
         Font font = Minecraft.getInstance().font;

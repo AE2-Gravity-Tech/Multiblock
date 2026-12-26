@@ -304,6 +304,25 @@ class EngineTest {
     }
 
     @Test
+    void limitOverSeveralKinds() {
+        World w = new World();
+        Definition<Character> d = Definition.builder("test:either", Shape.fixed(cube(3, SHELL)))
+                .limit(List.of("maint", "hatch"), 1, 1).build();
+        w.defs.put(d.id(), d);
+        w.build(cube(3, SHELL), A, '#', false);
+        w.tick();
+        Instance<Character> s = w.engine.at(A);
+        assertEquals(Instance.State.PENDING, s.state());
+        assertTrue(w.engine.problems(s, 10).stream().anyMatch(p -> p.type() == Problem.Type.TOO_FEW && p.role().equals("maint")));
+        w.set(2, 0, 0, 'H');
+        w.tick();
+        assertEquals(Instance.State.FORMED, s.state());
+        w.set(0, 0, 0, 'M');
+        w.tick();
+        assertTrue(w.engine.problems(s, 10).stream().anyMatch(p -> p.type() == Problem.Type.TOO_MANY));
+    }
+
+    @Test
     void countLimits() {
         World w = new World();
         Definition<Character> d = Definition.builder("test:limited", Shape.fixed(cube(3, SHELL)))

@@ -1,11 +1,15 @@
 package com.lumina.lmb.api;
 
 import com.lumina.lmb.core.Role;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 /**
@@ -25,7 +29,38 @@ public final class FormedLooks {
     private static final BlockState HIDDEN = Blocks.AIR.defaultBlockState();
     private static final Map<String, Map<String, UnaryOperator<BlockState>>> LOOKS = new ConcurrentHashMap<>();
 
+    private static final Map<Supplier<? extends Block>, ResourceLocation> HATCHES = new ConcurrentHashMap<>();
+
     private FormedLooks() {}
+
+    /**
+     * A block that stands in for one of a structure's own, such as a port: in any formed structure it takes the look of the block
+     * that belongs in its cell (the first of {@link RoleBlocks}), with {@code overlay} on top. The overlay is a block model whose
+     * faces lie a little outside the block, cutout, with nothing round the edge.
+     */
+    public static void hatch(Supplier<? extends Block> block, ResourceLocation overlay) {
+        HATCHES.put(block, overlay);
+    }
+
+    public static Map<Supplier<? extends Block>, ResourceLocation> hatches() {
+        return HATCHES;
+    }
+
+    /** The model drawn on top of a hatch's look; null for other blocks. */
+    public static ResourceLocation overlayOf(BlockState placed) {
+        for (Map.Entry<Supplier<? extends Block>, ResourceLocation> hatch : HATCHES.entrySet()) {
+            if (placed.is(hatch.getKey().get())) return hatch.getValue();
+        }
+        return null;
+    }
+
+    /** What a hatch in a cell of {@code role} is drawn as, under its overlay; null when that block is not known. */
+    private static BlockState hatchLook(String definition, Role<BlockState> role, BlockState placed) {
+        List<BlockState> blocks = RoleBlocks.of(role);
+        if (blocks.isEmpty() || blocks.get(0).is(placed.getBlock())) return null;
+        BlockState look = lookOf(definition, role, blocks.get(0));
+        return look == null ? blocks.get(0) : look.isAir() ? null : look;
+    }
 
     public static void set(String definition, String role, UnaryOperator<BlockState> look) {
         LOOKS.computeIfAbsent(definition, k -> new ConcurrentHashMap<>()).put(role, look);
@@ -47,6 +82,7 @@ public final class FormedLooks {
 
     /** How a block of {@code role} is drawn in a formed structure; null when it looks as it is. */
     public static BlockState lookOf(String definition, Role<BlockState> role, BlockState placed) {
+        if (overlayOf(placed) != null) return hatchLook(definition, role, placed);
         Map<String, UnaryOperator<BlockState>> roles = LOOKS.get(definition);
         if (roles == null) return null;
         UnaryOperator<BlockState> look = roles.get(role.name());
