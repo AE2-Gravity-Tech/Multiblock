@@ -482,7 +482,28 @@ AE2 是**選用相依**：沒裝 AE2 時第 2 項自動消失，lib 照常運作
 
 - 兩個方塊，有裝 AE2 才註冊（`assembly.AssemblyContent`）：`lumina_multiblock:pattern_assembly`（樣板總成：放樣板、收 ME 網路的訂單）、`lumina_multiblock:stock_assembly`（庫存總成：標記材料，沒有訂單時自動從網路拿來做）。
 - 訂單、原料、成品都存在總成裡；控制器只讀 `AssemblyBlockEntity.orders()`，做完呼叫 `AssemblyOrder.done(...)`。同一個總成可以給好幾台機器用。
-- 機器要支援總成：結構的角色允許這兩個方塊，用 `Assemblies.register(結構 id, AssemblyRecipes)` 登記這台機器會做什麼，控制器照上面的方式工作。範例是主模組的 `FactoryRecipes`、`FusionReactions`。
+- 機器要支援總成：
+  1. 結構的角色允許這兩個方塊，建議放在控制器附近；定義用 `hatchKinds(...)` 列出它們和其他接網路的部件，這些部件會自動互連，只要一個接上 ME 網路就全部上線（`PartLinks`；各有 ME 控制器的兩個網路不會合併）。
+  2. 用 `Assemblies.register(結構 id, AssemblyRecipes)` 登記這台機器會做什麼。範例是主模組的 `ColliderRecipes`、`MiningRecipes`。
+  3. 控制器的方塊實體繼承 `OrderMachineBlockEntity`（2026-12-26 從主模組搬來），只要回答一次配方的材料、產物、時間、FE。找總成、同時跑幾種配方、扣電、交成品、存檔都由它做：
+
+  ```java
+  public class MyControllerBlockEntity extends OrderMachineBlockEntity {
+      public MyControllerBlockEntity(BlockPos pos, BlockState state) {
+          super(MY_TYPE.get(), pos, state, "my_mod:my_machine", MyRecipes.INSTANCE, 4);   // 同時 4 種配方
+      }
+
+      @Override
+      protected @Nullable Run runOf(AssemblyRecipe recipe) {
+          return recipe instanceof MyRecipe r ? new Run(r.inputs(), r.outputs(), r.time(), r.energy()) : null;
+      }
+  }
+  ```
+
+  4. 方塊的伺服器 ticker 呼叫 `OrderMachineBlockEntity.serverTick`；能量 capability 已經內建，不用註冊。
+  - 可以覆寫：`made`（實際產物，例如機率）、`showWorking`（亮燈）、`energyCapacity`。給畫面與 Jade 用：`status()`、`works()`。
+  - 電的來源依序是電纜、網路裡的 FE、網路的 AE（只用到存量的一半）。網路裡的 FE 要有模組用 `Assemblies.energyAs(...)` 登記，引力科技會登記。
+  - 每 tick 做一整批、並行、自訂升溫這類機器不適合它，自己讀 `orders()`；範例是主模組的大型引力加工工廠與核融合。
 - 總成也能當連接埠：控制器自己要上網路時，把它的網路節點接到總成的節點就好。數量限制可以讓幾種方塊一起算：`limit(List.of(連接埠, 總成…), 1, …)`。範例是主模組的核融合塔。
 - 外觀：成形時外圈畫成那一格原本的方塊，中間 12×12 疊上總成的圖案（`FormedLooks.hatch(方塊, 疊圖模型)`，其他倉口也能用）。連接材質的模型用 `ClientStructures.joinedAs` 判斷鄰居，才會跟倉口連在一起。
 - 創造模式分頁 `itemGroup.lumina_multiblock`：建造器、登記過的控制器與接口、兩個總成。

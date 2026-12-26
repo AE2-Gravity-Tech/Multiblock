@@ -13,6 +13,7 @@ import org.jetbrains.annotations.Nullable;
 
 import com.lumina.lmb.api.Multiblocks;
 
+import appeng.api.networking.GridFlags;
 import appeng.api.networking.IGrid;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEKey;
@@ -42,15 +43,20 @@ public abstract class AssemblyBlockEntity extends AENetworkBlockEntity {
     /** the kinds of complete machines it is part of, as last looked */
     Set<AssemblyRecipes> machines = Set.of();
     private @Nullable RecipeManager recipes;
+    private final PartLinks links = new PartLinks();
 
     AssemblyBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+        // dense: the other parts of its machine may get theirs through it
+        getMainNode().setFlags(GridFlags.REQUIRE_CHANNEL, GridFlags.DENSE_CAPACITY);
     }
 
     void tick(Level level) {
         tidyOrders(level);
         if ((level.getGameTime() + worldPosition.asLong()) % LOOK_EVERY_TICKS != 0)
             return;
+        if (level instanceof ServerLevel server)
+            links.update(server, worldPosition, getMainNode().getNode());
         Set<AssemblyRecipes> now = findMachines();
         boolean changed = !now.equals(machines) || recipes != level.getRecipeManager();
         machines = now;

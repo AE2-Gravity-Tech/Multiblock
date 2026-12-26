@@ -65,6 +65,10 @@ public final class Definition<S> {
         return m != null && hatchKinds.contains(m.kind());
     }
 
+    public Set<String> hatchKinds() {
+        return hatchKinds;
+    }
+
     public static <S> Builder<S> builder(String id, Shape<S> shape) {
         return new Builder<>(id, shape);
     }
